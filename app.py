@@ -371,7 +371,25 @@ class VoiceOrbApp(QObject):
         save_json(CONFIG_PATH, self.cfg)
 
 
+def ensure_single_instance() -> bool:
+    """Windows 命名互斥体：已存在实例则返回 False（防双开抢热键/麦克风）。"""
+    import ctypes
+    kernel32 = ctypes.windll.kernel32
+    mutex = kernel32.CreateMutexW(None, False, "Local\\MarukoVoiceOrb.Singleton")
+    if kernel32.GetLastError() == 183:   # ERROR_ALREADY_EXISTS
+        return False
+    global _SINGLETON_MUTEX
+    _SINGLETON_MUTEX = mutex             # 持有到进程退出（OS 自动回收）
+    return True
+
+
 def main():
+    if not ensure_single_instance():
+        import ctypes
+        ctypes.windll.user32.MessageBoxW(
+            0, "maruko 的幻听 已经在运行中了。\n看看右下角托盘里的光球图标 ✨",
+            "maruko 的幻听", 0x40)
+        sys.exit(0)
     app = QApplication(sys.argv)
     app.setQuitOnLastWindowClosed(False)
     _app = VoiceOrbApp()

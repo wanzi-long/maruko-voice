@@ -39,6 +39,7 @@ class OrbCPU(QWidget):
         self._state = "listening"
         self._set_colors("blue")
         self._img = None
+        self._idle_n = 0               # 沉默时的降帧计数器
 
         s = RENDER_SIZE
         ax = (np.arange(s, dtype=np.float32) + 0.5) / s * 2.0 - 1.0
@@ -99,11 +100,18 @@ class OrbCPU(QWidget):
             self._time += dt * (0.10 + self._level * 1.2)
             self._rot += dt * (0.03 + self._level * 1.4)
 
-        if (abs(self._target - self._level) > 0.001
-                or self._state == "recognizing" or self._level > 0.02
-                or True):          # 星点常驻微闪，需要持续重绘
+        busy = (abs(self._target - self._level) > 0.001
+                or self._state == "recognizing" or self._level > 0.02)
+        if busy:
+            self._idle_n = 0
             self._render_frame()
             self.update()
+        else:
+            # 沉默时星点微闪降帧到 ~5fps（CPU 占用降为 1/6）
+            self._idle_n += 1
+            if self._idle_n % 6 == 0:
+                self._render_frame()
+                self.update()
 
     # ── 星系渲染 ────────────────────────────────────────
     def _render_frame(self):

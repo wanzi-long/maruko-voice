@@ -6,7 +6,7 @@
 ; ─────────────────────────────────────────────────────────────
 !define APP_NAME      "maruko 的幻听"
 !define APP_EXE       "语音挂件.exe"
-!define APP_VERSION   "2.6.1"
+!define APP_VERSION   "2.6.2"
 !define APP_PUBLISHER "maruko"
 
 Unicode True

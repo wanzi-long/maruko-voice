@@ -15,7 +15,7 @@ from overlay import SKINS, SKIN_NAMES
 from orbcpu import OrbCPU as Orb   # CPU 渲染光球（设置页预览用，同接口）
 from recorder import list_input_devices
 
-APP_VERSION = "2.6.1"
+APP_VERSION = "2.6.2"
 
 DARK_QSS = """
 QDialog { background:#0f1117; }
